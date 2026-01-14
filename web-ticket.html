@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Queue Ticket</title>
+  <style>
+    :root{--navy:#0b1f4a;--blue:#0b2d66;--accent:#c62828;--green:#0b8f71}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(rgba(11,31,74,.8),rgba(11,31,74,.8)),url('/assets/aclc-bg.png') center center/cover fixed no-repeat;color:#fff;font-family:Segoe UI,Roboto,Arial}
+    .wrap{max-width:640px;margin:0 auto;padding:clamp(12px,4vw,16px)}
+    .card{background:#fff;color:var(--blue);border-radius:14px;padding:clamp(14px,4vw,18px);box-shadow:0 8px 20px rgba(0,0,0,.18);border:2px solid rgba(11,45,102,0.08)}
+    h2{margin:0 0 12px}
+    .label{font-weight:700;color:#0f172a}
+    .input{width:100%;padding:12px;border:1px solid #dcdcdc;border-radius:10px;margin:8px 0 14px;font-size:16px}
+    .textarea{min-height:110px;resize:vertical}
+    .btn{width:100%;padding:12px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--blue),#1f5fb8);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(11,45,102,.25)}
+    .btn[disabled]{opacity:.7;cursor:not-allowed}
+    .msg{margin-top:12px;font-weight:700}
+    .hint{color:#475569}
+    .receipt{margin-top:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;color:#0f172a;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+    .receipt h3{margin:0 0 10px;color:var(--blue)}
+    .receipt-row{display:flex;justify-content:space-between;margin:6px 0;font-weight:600}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .pill-btn{flex:1 1 140px;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .pill-primary{background:linear-gradient(135deg,var(--blue),#1f5fb8);color:#fff}
+    .pill-ghost{background:#fff;border:2px solid #e2e8f0;color:#0f172a}
+    .close-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+    .close-btn{background:rgba(0,0,0,0.08);color:#0f172a;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
+    @media (max-width:480px){.wrap{padding:12px}.card{padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="close-bar">
+        <button class="close-btn" onclick="window.location.href='/'">× Back to Display</button>
+      </div>
+      <h2>Get Your Queue Ticket</h2>
+      <div class="label">Name (optional)</div>
+      <input id="name" class="input" placeholder="Your name">
+      <div class="label">What do you need? (note)</div>
+      <textarea id="note" class="input textarea" placeholder="Briefly describe your need (e.g., document request, payment, inquiry)"></textarea>
+      <button id="btn" class="btn">Generate Ticket</button>
+      <div id="msg" class="msg"></div>
+      <p class="hint">Each device can only hold one active ticket at a time.</p>
+
+      <div id="receipt" class="receipt" style="display:none;">
+        <h3>Ticket Receipt</h3>
+        <div class="receipt-row"><span>Ticket #</span><span id="r-ticket"></span></div>
+        <div class="receipt-row"><span>Name</span><span id="r-name"></span></div>
+        <div class="receipt-row"><span>Note</span><span id="r-note"></span></div>
+        <div class="receipt-row"><span>Generated</span><span id="r-time"></span></div>
+        
+        <div id="wait-card" style="margin-top:16px; padding:12px; background:#e8f5e9; border-radius:10px; border-left:4px solid #0b8f71; text-align:center; display:none;">
+          <div style="font-size:0.9em; color:#0f172a; margin-bottom:6px; font-weight:600;">Estimated Wait Time</div>
+          <div style="font-size:2em; color:#0b8f71; font-weight:700; margin:6px 0;" id="wait-estimate">--</div>
+          <div style="font-size:0.85em; color:#475569; margin-top:8px;">Position in queue: <span id="queue-position">--</span></div>
+          <div style="font-size:0.8em; color:#7e8c9a; margin-top:4px;">Refreshes every 5 seconds</div>
+        </div>
+        
+        <div class="actions">
+          <button class="pill-btn pill-primary" onclick="window.print()">Print / Save</button>
+          <button class="pill-btn pill-ghost" onclick="window.location.href='/'">Back to Display</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const storageKey = 'qms_device_id';
+  let deviceId = localStorage.getItem(storageKey);
+  if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+Math.random()).toString(36)); localStorage.setItem(storageKey, deviceId); }
+
+  let currentTicketNumber = null;
+  let socket = null;
+
+  function formatWaitTime(seconds) {
+    if (!seconds || seconds < 0) return 'Serving soon!';
+    const mins = Math.round(seconds / 60);
+    if (mins < 1) return 'Less than 1 min';
+    if (mins === 1) return '1 minute';
+    if (mins < 60) return `${mins} minutes`;
+    const hours = Math.round(mins / 60);
+    if (hours === 1) return '~1 hour';
+    return `~${hours} hours`;
+  }
+
+  function initSocket() {
+    socket = io();
+    socket.on('connect', () => {
+      console.log('Connected to server');
+    });
+    socket.on('snapshot', (data) => {
+      if (!currentTicketNumber || !document.getElementById('receipt').style.display) return;
+      
+      const avgServiceTime = data.avgServiceTime || 180;
+      const nextTickets = data.next || [];
+      
+      // Find position of current ticket in queue
+      let position = nextTickets.findIndex(t => t.ticket_number === currentTicketNumber);
+      
+      // If found in next tickets, position is index + 1 (since serving = position 0)
+      // If not found, ticket might be serving or already completed
+      if (position >= 0) {
+        position = position + 1; // position in line (1-indexed)
+      } else if (data.serving && data.serving.ticket_number === currentTicketNumber) {
+        position = 0; // currently being served
+      } else {
+        position = -1; // not found, either completed or not in system
+      }
+      
+      const waitCard = document.getElementById('wait-card');
+      const waitEstimate = document.getElementById('wait-estimate');
+      const queuePos = document.getElementById('queue-position');
+      
+      if (position < 0) {
+        waitCard.style.display = 'none'; // ticket not in queue
+      } else {
+        waitCard.style.display = 'block';
+        const estimatedSeconds = position * avgServiceTime;
+        waitEstimate.textContent = formatWaitTime(estimatedSeconds);
+        queuePos.textContent = position === 0 ? 'Now Serving!' : position;
+      }
+    });
+  }
+
+  async function generate() {
+    const btn = document.getElementById('btn');
+    const msg = document.getElementById('msg');
+    const receipt = document.getElementById('receipt');
+    const name = document.getElementById('name').value.trim();
+    const note = document.getElementById('note').value.trim();
+    if (!note) { msg.textContent = 'Please enter a brief note before generating.'; return; }
+    btn.disabled = true; btn.textContent = 'Please wait...';
+    try {
+      const res = await fetch('/api/public/ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId },
+        body: JSON.stringify({ name, note, deviceId })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        currentTicketNumber = data.ticket_number; // Store ticket number for tracking
+        msg.textContent = 'Your ticket: ' + data.ticket_number;
+        const now = new Date();
+        document.getElementById('r-ticket').textContent = data.ticket_number;
+        document.getElementById('r-name').textContent = name || 'Guest';
+        document.getElementById('r-note').textContent = note || '-';
+        document.getElementById('r-time').textContent = now.toLocaleString();
+        receipt.style.display = 'block';
+        
+        // Store ticket info in localStorage for display window to pick up
+        localStorage.setItem('userActiveTicket', JSON.stringify({
+          ticket_number: data.ticket_number,
+          created_at: now.toISOString(),
+          name: name || 'Guest',
+          note: note
+        }));
+        
+        // Initialize Socket.io to track wait time
+        if (!socket) initSocket();
+      } else if (data.error === 'active_ticket') {
+        msg.textContent = 'You already have an active ticket: ' + (data.ticket_number||'');
+      } else if (data.error === 'missing_device_id') {
+        msg.textContent = 'Device ID missing. Please refresh.';
+      } else if (data.error === 'missing_note') {
+        msg.textContent = 'Please add a note about your need.';
+      } else {
+        msg.textContent = 'Unable to generate ticket. Try again later.';
+        if (data.detail) {
+          console.log('Server detail:', data.detail);
+        }
+      }
+    } catch {
+      msg.textContent = 'Network error.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Generate Ticket';
+    }
+  }
+
+  document.getElementById('btn').addEventListener('click', generate);
+</script>
+</body>
+</html>

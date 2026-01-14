@@ -1,0 +1,6 @@
+node_modules/
+qms.db
+qms.db-shm
+qms.db-wal
+dist/
+*.log

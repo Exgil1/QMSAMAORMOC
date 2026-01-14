@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QMS Settings</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="assets/ACLC-QMS-FAV-LOGO.png">
+  <style>
+    .nav-btn {
+      background: none;
+      border: 2px solid transparent;
+      color: #cfe9ff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-color: #c62828;
+      box-shadow: 0 0 12px rgba(198, 40, 40, 0.4);
+    }
+
+    .settings-container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .settings-section {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-section h2 {
+      color: #0b2d66;
+      margin: 0 0 20px 0;
+      font-size: 1.4em;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .settings-section h3 {
+      color: #1f5fb8;
+      margin: 20px 0 15px 0;
+      font-size: 1.1em;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .settings-info {
+      margin-top: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border-left: 4px solid #1f5fb8;
+      color: #4a5568;
+      font-size: 0.95em;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav style="width:100vw; background:linear-gradient(135deg, #0b2d66 0%, #1f5fb8 100%); color:#fff; box-shadow:0 4px 16px rgba(18, 60, 140, 0.4); position:sticky; top:0; z-index:1000;">
+    <div style="max-width:1400px; margin:0 auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:70px;">
+      <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+        <img src="assets/aclc-logo.png" alt="ACLC" style="height:38px; width:38px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2));" />
+        <div style="font-size:1.3em; font-weight:800; letter-spacing:0.5px; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,0.2);">QMS</div>
+      </div>
+      
+      <div style="display:flex; gap:8px; align-items:center; justify-content:center; flex:1; flex-wrap:wrap;">
+        <a href="index.html" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s; display:inline-block; text-decoration:none;">
+          <span style="margin-right:6px;">📊</span>Counter
+        </a>
+        <a href="history.html" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s; display:inline-block; text-decoration:none;">
+          <span style="margin-right:6px;">📈</span>History
+        </a>
+        <a href="settings.html" class="nav-btn active" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s; display:inline-block; text-decoration:none;">
+          <span style="margin-right:6px;">⚙️</span>Settings
+        </a>
+        <a href="action.html" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s; display:inline-block; text-decoration:none;">
+          <span style="margin-right:6px;">🎯</span>Menu
+        </a>
+      </div>
+      
+      <div id="nav-status" style="flex-shrink:0; font-size:0.9em; color:#cfe9ff; opacity:0.9;">
+        Online
+        <span style="display:inline-block; width:8px; height:8px; background:#4ade80; border-radius:50%; margin-left:6px; vertical-align:middle;"></span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="settings-container">
+    <header style="margin-bottom: 30px;">
+      <h1 style="color: #0b2d66; margin-bottom: 10px;">⚙️ Settings</h1>
+      <p style="color: #64748b;">Configure queue limits, counter, voice announcements, and system behavior</p>
+    </header>
+
+    <!-- Queue Settings -->
+    <div class="settings-section">
+      <h2>Queue Settings</h2>
+      
+      <div class="settings-row">
+        <input type="number" id="max-queue-input" placeholder="Max tickets (-1 = unlimited)" style="flex:1 1 200px; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+        <button id="save-max-btn" class="btn btn-primary" style="flex:0 1 auto; white-space:nowrap;">Save Max</button>
+      </div>
+      
+      <div class="settings-info">
+        <strong>Current Counter:</strong> <span id="current-counter">0</span> • 
+        <strong>Max:</strong> <span id="current-max">Unlimited</span>
+        <p style="margin:8px 0 0 0;">Numbers never repeat unless you click Reset Counter.</p>
+      </div>
+
+      <hr style="margin:18px 0; border:none; height:2px; background:#e2e8f0;" />
+      <h3 style="margin:0 0 10px 0;">Auto Call Next Ticket</h3>
+      <div class="settings-row" style="flex-wrap:wrap; gap:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+          <input type="checkbox" id="auto-call-enabled" /> Enable auto-calling
+        </label>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>Delay (minutes):</span>
+          <input type="number" id="auto-call-delay" min="1" value="1" style="width:90px; padding:8px 10px; border:2px solid #e2e8f0; border-radius:8px;" />
+        </div>
+        <button id="save-auto-call" class="btn btn-primary" style="flex:0 1 auto;">Save Auto Call</button>
+      </div>
+      <p style="margin:8px 0 0 0; color:#64748b; font-size:0.9em;">If enabled and the queue is not paused or serving anyone, the system will call the next ticket automatically after this delay. You can see the countdown on the Counter tab.</p>
+
+      <h3 style="margin-top: 25px;">Dual Serving Mode</h3>
+      <div class="settings-row" style="flex-wrap:wrap; gap:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
+          <input type="checkbox" id="dual-mode-enabled" /> Enable dual serving (2 tickets at once)
+        </label>
+        <button id="save-dual-mode" class="btn btn-primary" style="flex:0 1 auto;">Save Dual Mode</button>
+      </div>
+      <p style="margin:8px 0 0 0; color:#64748b; font-size:0.9em;">When enabled, counters can serve two tickets simultaneously and displays will show two slots.</p>
+
+      <h3 style="margin-top: 25px;">Danger Zone</h3>
+      <div class="settings-row">
+        <button id="full-reset-btn" class="btn btn-complete" style="flex:0 1 auto; white-space:nowrap; background:linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);">Full Reset (Clear Queue)</button>
+        <button id="fix-stuck-btn" class="btn btn-complete" style="flex:0 1 auto; white-space:nowrap; background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">🔧 Fix Stuck Display</button>
+      </div>
+      <p style="margin-top:8px; color:#a0aec0; font-size:0.9em;">
+        <strong>Full Reset:</strong> Clears all tickets permanently and resets counter to Q0001.<br>
+        <strong>Fix Stuck:</strong> Completes any tickets stuck in "serving" status.
+      </p>
+    </div>
+
+    <!-- Voice Announcements -->
+    <div class="settings-section">
+      <h2>Voice Announcements</h2>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:8px; font-size:1em;">
+          <input type="checkbox" id="voice-enable-checkbox" checked style="width:18px; height:18px;" />
+          <span>Enable voice when calling next</span>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+          <span style="min-width:100px; font-weight:600;">Announce From:</span>
+          <select id="voice-location" style="flex:1; padding:8px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;">
+            <option value="counter">Counter Only</option>
+            <option value="display">Display Only</option>
+            <option value="both">Both (Counter + Display)</option>
+          </select>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 200px;">
+          <span style="min-width:60px; font-weight:600;">Volume:</span>
+          <input type="range" id="voice-volume" min="0" max="1" step="0.1" value="1" style="flex:1;" />
+          <span id="volume-value" style="min-width:30px; color:#4a5568;">100%</span>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 200px;">
+          <span style="min-width:60px; font-weight:600;">Rate:</span>
+          <input type="range" id="voice-rate" min="0.5" max="1.5" step="0.1" value="1" style="flex:1;" />
+          <span id="rate-value" style="min-width:30px; color:#4a5568;">1.0x</span>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 200px;">
+          <span style="min-width:60px; font-weight:600;">Repeat:</span>
+          <input type="range" id="voice-repeat" min="1" max="5" step="1" value="1" style="flex:1;" />
+          <span id="repeat-value" style="min-width:30px; color:#4a5568;">1x</span>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <button id="voice-test-btn" class="btn btn-primary">🔊 Test Voice</button>
+      </div>
+      
+      <div class="settings-info">
+        The app will say: "Now serving Q### for Name" when you press Call Next.
+        <p style="margin:8px 0 0 0;">The announcement will repeat the number of times you set above.</p>
+      </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="settings-section">
+      <h2>🔑 User Management</h2>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+          <span style="min-width:180px; font-weight:600;">Admin Username:</span>
+          <input type="text" id="admin-username" placeholder="admin" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+        </label>
+      </div>
+
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+          <span style="min-width:180px; font-weight:600;">Admin Password:</span>
+          <input type="password" id="admin-password" placeholder="(leave blank to keep)" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:15px;">
+        <button id="update-admin-btn" class="btn btn-primary" style="flex:1;">Update Admin Credentials</button>
+      </div>
+
+      <div id="admin-message" style="margin-top:15px; padding:10px 15px; border-radius:8px; display:none; font-size:0.95em;"></div>
+
+      <div class="settings-info">
+        <strong>⚠️ Warning:</strong> Change the default admin credentials immediately for security. The username and password must be at least 4 characters each.
+      </div>
+    </div>
+
+    <!-- Staff Profile -->
+    <div class="settings-section">
+      <h2>👤 Staff Profile</h2>
+      
+      <div id="profile-section" style="display:none;">
+        <div class="settings-row">
+          <label style="display:flex; align-items:center; gap:12px;">
+            <span style="min-width:180px; font-weight:600;">Username:</span>
+            <span id="profile-username" style="flex:1; padding:10px 12px; background:#f7fafc; border-radius:8px; color:#666;">--</span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+            <span style="min-width:180px; font-weight:600;">Current Password:</span>
+            <input type="password" id="current-password" placeholder="Enter current password" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+            <span style="min-width:180px; font-weight:600;">New Password:</span>
+            <input type="password" id="new-password" placeholder="Enter new password" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+            <span style="min-width:180px; font-weight:600;">Confirm Password:</span>
+            <input type="password" id="confirm-password" placeholder="Confirm new password" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button id="change-password-btn" class="btn btn-primary" style="flex:1;">Change Password</button>
+          <button id="logout-btn" class="btn" style="flex:1; background:#e5e7eb; color:#374151; border:2px solid #d1d5db;">Logout</button>
+        </div>
+
+        <div id="profile-message" style="margin-top:15px; padding:10px 15px; border-radius:8px; display:none; font-size:0.95em;"></div>
+      </div>
+
+      <div id="not-logged-in" style="color:#666; text-align:center; padding:20px;">
+        You're not logged in. Login via History page.
+      </div>
+    </div>
+
+    <!-- Queue Estimate Settings -->
+    <div class="settings-section">
+      <h2>Queue Estimate Settings</h2>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:12px; flex:1 1 300px;">
+          <span style="min-width:180px; font-weight:600;">Est. Service Time (sec):</span>
+          <input type="number" id="estimate-override-input" placeholder="180" min="30" style="flex:1; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+        </label>
+        <button id="save-estimate-btn" class="btn btn-primary" style="flex:0 1 auto; white-space:nowrap;">Save Estimate</button>
+      </div>
+      
+      <div class="settings-info">
+        <strong>Override automatic calculation:</strong> Set a fixed estimated service time (in seconds) for each customer in queue. Default is 180 seconds (3 min).<br>
+        <strong>Example:</strong> Enter 120 if average service is 2 minutes per customer.<br>
+        <strong>Leave blank or use 0</strong> to use automatic calculation from completed tickets.
+      </div>
+    </div>
+
+    <!-- Display & Appearance Settings -->
+    <div class="settings-section">
+      <h2>Display & Appearance</h2>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:8px; font-size:1em;">
+          <input type="checkbox" id="fullscreen-checkbox" style="width:18px; height:18px;" />
+          <span>Enable fullscreen mode</span>
+        </label>
+      </div>
+      
+      <div class="settings-row">
+        <label style="display:flex; align-items:center; gap:8px; font-size:1em;">
+          <input type="checkbox" id="dark-mode-checkbox" style="width:18px; height:18px;" />
+          <span>Enable dark mode</span>
+        </label>
+      </div>
+      
+      <div class="settings-info">
+        <strong>Fullscreen:</strong> Toggles fullscreen mode for the entire application.<br>
+        <strong>Dark Mode:</strong> Switches the UI to a dark color scheme.
+      </div>
+    </div>
+
+    <!-- Batch Generation -->
+    <div class="settings-section">
+      <h2>Batch Generate Tickets</h2>
+      
+      <div class="settings-row">
+        <input type="number" id="batch-count-input" placeholder="How many (e.g. 4, 100)" style="flex:0 0 220px; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.95em;" />
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.95em;">
+          <input type="checkbox" id="batch-prefix-checkbox" checked /> Include 'Q' prefix
+        </label>
+        <button id="generate-batch-btn" class="btn btn-success" style="flex:0 0 180px;">Generate Batch</button>
+      </div>
+      
+      <div class="settings-info">
+        <strong>Example:</strong> Enter 4 → generates 001–004 (or Q001–Q004). Enter 100 → 001–100. Padding adapts automatically.
+      </div>
+      
+      <div id="batch-result" style="margin-top:15px; background:#f7fafc; border:1px solid #e2e8f0; padding:15px; border-radius:8px; min-height:40px; font-family:monospace; font-size:0.95em; white-space:wrap;"></div>
+    </div>
+  </div>
+
+  <script src="sync-nav-status.js"></script>
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    // Voice settings state
+    let voiceEnabled = JSON.parse(localStorage.getItem('voiceEnabled') || 'true');
+    let voiceVolume = parseFloat(localStorage.getItem('voiceVolume') || '1');
+    let voiceRate = parseFloat(localStorage.getItem('voiceRate') || '1');
+    let voiceRepeat = parseInt(localStorage.getItem('voiceRepeat') || '1', 10);
+    let voiceLocation = localStorage.getItem('voiceLocation') || 'counter';
+
+    // DOM Elements
+    const maxQueueInput = document.getElementById('max-queue-input');
+    const saveMaxBtn = document.getElementById('save-max-btn');
+    const fullResetBtn = document.getElementById('full-reset-btn');
+    const fixStuckBtn = document.getElementById('fix-stuck-btn');
+    const currentCounterEl = document.getElementById('current-counter');
+    const currentMaxEl = document.getElementById('current-max');
+    
+    const estimateOverrideInput = document.getElementById('estimate-override-input');
+    const saveEstimateBtn = document.getElementById('save-estimate-btn');
+    
+    const voiceEnableCheckbox = document.getElementById('voice-enable-checkbox');
+    const voiceVolumeInput = document.getElementById('voice-volume');
+    const voiceRateInput = document.getElementById('voice-rate');
+    const voiceRepeatInput = document.getElementById('voice-repeat');
+    const voiceLocationSelect = document.getElementById('voice-location');
+    const voiceTestBtn = document.getElementById('voice-test-btn');
+    const volumeValue = document.getElementById('volume-value');
+    const rateValue = document.getElementById('rate-value');
+    const repeatValue = document.getElementById('repeat-value');
+    
+    const batchCountInput = document.getElementById('batch-count-input');
+    const batchPrefixCheckbox = document.getElementById('batch-prefix-checkbox');
+    const generateBatchBtn = document.getElementById('generate-batch-btn');
+    const batchResultEl = document.getElementById('batch-result');
+    
+    const fullscreenCheckbox = document.getElementById('fullscreen-checkbox');
+    const darkModeCheckbox = document.getElementById('dark-mode-checkbox');
+
+    const autoCallEnabledCheckbox = document.getElementById('auto-call-enabled');
+    const autoCallDelayInput = document.getElementById('auto-call-delay');
+    const saveAutoCallBtn = document.getElementById('save-auto-call');
+    const dualModeEnabledCheckbox = document.getElementById('dual-mode-enabled');
+    const saveDualModeBtn = document.getElementById('save-dual-mode');
+
+    // Load settings
+    async function loadSettings() {
+      const settings = await ipcRenderer.invoke('get-settings');
+      currentCounterEl.textContent = settings.ticket_counter;
+      currentMaxEl.textContent = settings.max_queue_size >= 0 ? settings.max_queue_size : 'Unlimited';
+      maxQueueInput.value = settings.max_queue_size;
+      if (autoCallEnabledCheckbox) autoCallEnabledCheckbox.checked = !!settings.auto_call_enabled;
+      if (autoCallDelayInput) autoCallDelayInput.value = settings.auto_call_delay_minutes || 1;
+      if (dualModeEnabledCheckbox) dualModeEnabledCheckbox.checked = !!settings.dual_mode_enabled;
+      
+      // Load estimate override
+      const estimateOverride = parseInt(localStorage.getItem('estimateOverride') || '0', 10);
+      estimateOverrideInput.value = estimateOverride > 0 ? estimateOverride : '';
+
+      // Load profile
+      updateProfileSection();
+    }
+
+    // Update profile section visibility and content
+    function updateProfileSection() {
+      const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+      const username = localStorage.getItem('loggedInUser');
+      const profileSection = document.getElementById('profile-section');
+      const notLoggedInDiv = document.getElementById('not-logged-in');
+
+      if (isLoggedIn && username) {
+        profileSection.style.display = 'block';
+        notLoggedInDiv.style.display = 'none';
+        document.getElementById('profile-username').textContent = username;
+      } else {
+        profileSection.style.display = 'none';
+        notLoggedInDiv.style.display = 'block';
+      }
+    }
+
+    // Save max queue
+    saveMaxBtn.addEventListener('click', async () => {
+      const size = parseInt(maxQueueInput.value, 10);
+      const res = await ipcRenderer.invoke('set-max-queue', isNaN(size) ? -1 : size);
+      if (!res.ok) {
+        alert(res.message || 'Failed to save');
+        return;
+      }
+      await loadSettings();
+      alert('Max queue size updated!');
+    });
+
+    // Save auto-call settings
+    saveAutoCallBtn?.addEventListener('click', async () => {
+      const enabled = !!autoCallEnabledCheckbox?.checked;
+      const delay = parseFloat(autoCallDelayInput?.value || '1');
+      const res = await ipcRenderer.invoke('set-auto-call-settings', enabled, delay);
+      if (!res.ok) {
+        alert(res.message || 'Failed to save auto-call settings');
+      } else {
+        alert('Auto-call settings saved');
+        // Update counter tab display with new settings
+        try {
+          ipcRenderer.send('auto-call-settings-updated', { enabled, delay });
+        } catch (_) {}
+      }
+    });
+
+    // Save dual-mode setting
+    saveDualModeBtn?.addEventListener('click', async () => {
+      const enabled = !!dualModeEnabledCheckbox?.checked;
+      const res = await ipcRenderer.invoke('set-dual-mode-enabled', enabled);
+      if (!res.ok) {
+        alert(res.message || 'Failed to save dual mode setting');
+      } else {
+        alert(`Dual serving ${enabled ? 'enabled' : 'disabled'}`);
+      }
+    });
+
+    // Save estimate override
+    saveEstimateBtn.addEventListener('click', async () => {
+      let value = parseInt(estimateOverrideInput.value, 10);
+      if (isNaN(value) || value <= 0) {
+        value = 0; // 0 means use automatic calculation
+        estimateOverrideInput.value = '';
+      }
+      localStorage.setItem('estimateOverride', String(value));
+      try {
+        await ipcRenderer.invoke('set-estimate-override', value);
+        alert(value > 0 ? `Estimate set to ${value} seconds (~${Math.round(value/60)} min per customer)` : 'Using automatic calculation.');
+      } catch (e) {
+        console.error('Error setting estimate override:', e);
+        alert('Failed to update estimate setting.');
+      }
+    });
+
+    // Full reset
+    fullResetBtn.addEventListener('click', async () => {
+      const ok = confirm('FULL RESET: This will clear ALL tickets and reset numbering. Are you sure?');
+      if (!ok) return;
+      const res = await ipcRenderer.invoke('full-reset');
+      if (!res.ok) {
+        alert(res.message || 'Full reset failed');
+        return;
+      }
+      await loadSettings();
+      alert('All tickets cleared and counter reset.');
+    });
+
+    // Fix stuck
+    fixStuckBtn.addEventListener('click', async () => {
+      const res = await ipcRenderer.invoke('fix-stuck-serving');
+      if (res.ok) {
+        alert('✓ Fixed! All stuck serving records have been completed.');
+      } else {
+        alert('Error: ' + (res.message || 'Unknown error'));
+      }
+    });
+
+    // Voice settings
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      for (let i = 0; i < voiceRepeat; i++) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.volume = Math.min(1, Math.max(0, voiceVolume || 1));
+        utter.rate = Math.min(2, Math.max(0.5, voiceRate || 1));
+        try {
+          const voices = window.speechSynthesis.getVoices();
+          const en = voices.find(v => /en/i.test(v.lang));
+          if (en) utter.voice = en;
+        } catch (_) {}
+        if (i === 0) window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    if (voiceEnableCheckbox) {
+      voiceEnableCheckbox.checked = !!voiceEnabled;
+      voiceEnableCheckbox.addEventListener('change', (e) => {
+        voiceEnabled = !!e.target.checked;
+        localStorage.setItem('voiceEnabled', JSON.stringify(voiceEnabled));
+      });
+    }
+
+    if (voiceVolumeInput) {
+      voiceVolumeInput.value = String(voiceVolume);
+      volumeValue.textContent = Math.round(voiceVolume * 100) + '%';
+      voiceVolumeInput.addEventListener('input', (e) => {
+        voiceVolume = parseFloat(e.target.value);
+        volumeValue.textContent = Math.round(voiceVolume * 100) + '%';
+        localStorage.setItem('voiceVolume', String(voiceVolume));
+      });
+    }
+
+    if (voiceRateInput) {
+      voiceRateInput.value = String(voiceRate);
+      rateValue.textContent = voiceRate.toFixed(1) + 'x';
+      voiceRateInput.addEventListener('input', (e) => {
+        voiceRate = parseFloat(e.target.value);
+        rateValue.textContent = voiceRate.toFixed(1) + 'x';
+        localStorage.setItem('voiceRate', String(voiceRate));
+      });
+    }
+
+    if (voiceRepeatInput) {
+      voiceRepeatInput.value = String(voiceRepeat);
+      repeatValue.textContent = voiceRepeat + 'x';
+      voiceRepeatInput.addEventListener('input', (e) => {
+        voiceRepeat = parseInt(e.target.value, 10);
+        repeatValue.textContent = voiceRepeat + 'x';
+        localStorage.setItem('voiceRepeat', String(voiceRepeat));
+      });
+    }
+
+    if (voiceLocationSelect) {
+      voiceLocationSelect.value = voiceLocation;
+      voiceLocationSelect.addEventListener('change', (e) => {
+        voiceLocation = e.target.value;
+        localStorage.setItem('voiceLocation', voiceLocation);
+      });
+    }
+
+    if (voiceTestBtn) {
+      voiceTestBtn.addEventListener('click', () => {
+        speak('This is a test. Voice announcements are enabled.');
+      });
+    }
+
+    // Batch generation
+    if (generateBatchBtn) {
+      generateBatchBtn.addEventListener('click', async () => {
+        const count = parseInt(batchCountInput.value, 10);
+        if (!Number.isInteger(count) || count <= 0) {
+          alert('Enter a positive number to generate.');
+          return;
+        }
+        generateBatchBtn.disabled = true;
+        generateBatchBtn.textContent = 'Generating...';
+        const prefix = batchPrefixCheckbox.checked;
+        try {
+          const res = await ipcRenderer.invoke('generate-batch', { count, prefix });
+          if (!res.ok) {
+            alert(res.message || 'Batch generation failed');
+          } else {
+            if (res.truncated) {
+              alert('Only part of the requested batch was generated due to max limit.');
+            }
+            batchResultEl.textContent = res.generated.join(', ');
+            await loadSettings();
+          }
+        } catch (e) {
+          console.error('Batch generation error:', e);
+          alert('Unexpected error during batch generation.');
+        } finally {
+          generateBatchBtn.disabled = false;
+          generateBatchBtn.textContent = 'Generate Batch';
+        }
+      });
+    }
+
+    // Display & Appearance settings
+    function applyDarkMode(enabled) {
+      if (enabled) {
+        document.documentElement.style.colorScheme = 'dark';
+        document.body.style.background = '#1a1a1a';
+        document.body.style.color = '#ffffff';
+        document.querySelectorAll('.settings-section').forEach(el => {
+          el.style.background = '#2a2a2a';
+          el.style.borderColor = '#404040';
+          el.style.color = '#ffffff';
+        });
+        document.querySelectorAll('.settings-section h2, .settings-section h3').forEach(el => {
+          el.style.color = '#4a9eff';
+        });
+        document.querySelectorAll('.settings-info').forEach(el => {
+          el.style.background = '#333333';
+          el.style.borderLeftColor = '#4a9eff';
+          el.style.color = '#e0e0e0';
+        });
+        document.querySelectorAll('input[type="text"], input[type="number"], select').forEach(el => {
+          el.style.background = '#333333';
+          el.style.color = '#ffffff';
+          el.style.borderColor = '#404040';
+        });
+      } else {
+        document.documentElement.style.colorScheme = 'light';
+        document.body.style.background = '';
+        document.body.style.color = '';
+        document.querySelectorAll('.settings-section').forEach(el => {
+          el.style.background = '';
+          el.style.borderColor = '';
+          el.style.color = '';
+        });
+        document.querySelectorAll('.settings-section h2, .settings-section h3').forEach(el => {
+          el.style.color = '';
+        });
+        document.querySelectorAll('.settings-info').forEach(el => {
+          el.style.background = '';
+          el.style.borderLeftColor = '';
+          el.style.color = '';
+        });
+        document.querySelectorAll('input[type="text"], input[type="number"], select').forEach(el => {
+          el.style.background = '';
+          el.style.color = '';
+          el.style.borderColor = '';
+        });
+      }
+    }
+
+    if (fullscreenCheckbox) {
+      const isFullscreen = JSON.parse(localStorage.getItem('appFullscreen') || 'false');
+      fullscreenCheckbox.checked = isFullscreen;
+      fullscreenCheckbox.addEventListener('change', (e) => {
+        const enabled = e.target.checked;
+        localStorage.setItem('appFullscreen', JSON.stringify(enabled));
+        ipcRenderer.invoke('toggle-fullscreen', enabled).catch(err => console.error('Fullscreen toggle failed:', err));
+      });
+    }
+
+    if (darkModeCheckbox) {
+      const isDarkMode = JSON.parse(localStorage.getItem('appDarkMode') || 'false');
+      darkModeCheckbox.checked = isDarkMode;
+      applyDarkMode(isDarkMode);
+      darkModeCheckbox.addEventListener('change', (e) => {
+        const enabled = e.target.checked;
+        localStorage.setItem('appDarkMode', JSON.stringify(enabled));
+        applyDarkMode(enabled);
+      });
+    }
+
+    // Password change handler
+    document.getElementById('change-password-btn')?.addEventListener('click', async () => {
+      const currentPassword = document.getElementById('current-password').value;
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const messageDiv = document.getElementById('profile-message');
+
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        messageDiv.textContent = 'Please fill in all password fields';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        messageDiv.textContent = 'New passwords do not match';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      if (newPassword.length < 4) {
+        messageDiv.textContent = 'New password must be at least 4 characters';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        const username = localStorage.getItem('loggedInUser');
+        const result = await ipcRenderer.invoke('change-password', username, currentPassword, newPassword);
+        
+        if (result.ok) {
+          messageDiv.textContent = '✓ Password changed successfully';
+          messageDiv.style.background = '#dcfce7';
+          messageDiv.style.color = '#166534';
+          messageDiv.style.display = 'block';
+          
+          // Clear fields
+          document.getElementById('current-password').value = '';
+          document.getElementById('new-password').value = '';
+          document.getElementById('confirm-password').value = '';
+          
+          setTimeout(() => {
+            messageDiv.style.display = 'none';
+          }, 3000);
+        } else {
+          messageDiv.textContent = result.message;
+          messageDiv.style.background = '#fee';
+          messageDiv.style.color = '#c62828';
+          messageDiv.style.display = 'block';
+        }
+      } catch (err) {
+        messageDiv.textContent = 'Error: ' + err.message;
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+      }
+    });
+
+    // Logout handler
+    document.getElementById('logout-btn')?.addEventListener('click', () => {
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('loggedInUser');
+      updateProfileSection();
+      alert('Logged out successfully. Please return to History page to login again.');
+    });
+
+    // Update admin credentials handler
+    document.getElementById('update-admin-btn')?.addEventListener('click', async () => {
+      const username = document.getElementById('admin-username').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const messageDiv = document.getElementById('admin-message');
+
+      if (!username) {
+        messageDiv.textContent = 'Please enter a username';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      if (username.length < 4) {
+        messageDiv.textContent = 'Username must be at least 4 characters';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      if (password && password.length < 4) {
+        messageDiv.textContent = 'Password must be at least 4 characters';
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        const result = await ipcRenderer.invoke('update-admin-credentials', username, password);
+        
+        if (result.ok) {
+          messageDiv.textContent = '✓ ' + result.message;
+          messageDiv.style.background = '#dcfce7';
+          messageDiv.style.color = '#166534';
+          messageDiv.style.display = 'block';
+          
+          document.getElementById('admin-password').value = '';
+          
+          setTimeout(() => {
+            messageDiv.style.display = 'none';
+          }, 3000);
+        } else {
+          messageDiv.textContent = result.message;
+          messageDiv.style.background = '#fee';
+          messageDiv.style.color = '#c62828';
+          messageDiv.style.display = 'block';
+        }
+      } catch (err) {
+        messageDiv.textContent = 'Error: ' + err.message;
+        messageDiv.style.background = '#fee';
+        messageDiv.style.color = '#c62828';
+        messageDiv.style.display = 'block';
+      }
+    });
+
+    // Initialize
+    loadSettings();
+  </script>
+</body>
+</html>

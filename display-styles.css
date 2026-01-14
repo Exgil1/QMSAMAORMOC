@@ -1,0 +1,246 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  /* Use gradient + image; default to web path. Electron page will override to relative path. */
+  background: linear-gradient(rgba(11, 31, 74, 0.78), rgba(18, 58, 122, 0.78)), url('/assets/aclc-bg.png') center center / cover fixed no-repeat;
+  color: #ffffff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.display-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.display-header {
+  background: linear-gradient(135deg, #0b2d66 0%, #1f5fb8 100%);
+  padding: clamp(15px, 3vw, 30px);
+  text-align: center;
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  border-bottom: 3px solid #c62828;
+  flex-shrink: 0;
+}
+
+.display-header h1 {
+  font-size: clamp(1.6em, 5vw, 3em);
+  margin-bottom: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.current-time {
+  font-size: clamp(0.95em, 3vw, 1.4em);
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  opacity: 0.95;
+}
+
+.display-content {
+  flex: 1;
+  display: flex;
+  padding: clamp(8px, 1.6vw, 16px);
+  gap: clamp(8px, 1.6vw, 16px);
+  background: transparent;
+  overflow: visible;
+  min-height: 0;
+}
+
+.now-serving-section {
+  flex: 2.2; /* Slightly larger to reduce grid height and fit */
+  background: #ffffff;
+  border-radius: 12px;
+  padding: clamp(12px, 4vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 4px solid #1f5fb8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.next-section {
+  flex: 0.8; /* Reduce to ensure footer remains visible */
+  background: #ffffff;
+  border-radius: 12px;
+  padding: clamp(10px, 3vw, 28px);
+  border: 3px solid #1f5fb8;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.section-label {
+  font-size: clamp(0.9em, 3vw, 1.8em);
+  font-weight: 700;
+  margin-bottom: clamp(10px, 2vw, 18px);
+  text-align: center;
+  color: #0b2d66;
+  text-shadow: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.ticket-display {
+  font-size: clamp(2.2em, 9vw, 7.2em);
+  font-weight: 900;
+  color: #0b2d66;
+  text-shadow: none;
+  margin: clamp(12px, 3vw, 30px) 0;
+  letter-spacing: 8px;
+  animation: pulse 2s ease-in-out infinite;
+  filter: none;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+}
+
+@keyframes glow {
+  from {
+    filter: none;
+  }
+  to {
+    filter: none;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.customer-name {
+  font-size: clamp(1.1em, 4.5vw, 2.6em);
+  margin-top: 20px;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #0b2d66;
+  text-shadow: none;
+}
+
+.next-tickets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2vw, 14px);
+  margin-top: clamp(10px, 2vw, 16px);
+}
+
+.next-ticket-item {
+  background: rgba(255, 255, 255, 0.95);
+  padding: clamp(12px, 2.5vw, 20px) clamp(8px, 2vw, 16px);
+  border-radius: 10px;
+  font-size: clamp(1.2em, 4vw, 2em);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 2px;
+  border: 3px solid #1f5fb8;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  color: #0b2d66;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.next-ticket-item:hover {
+  background: #ffffff;
+  transform: scale(1.03);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.25);
+  border-color: #c62828;
+}
+
+.display-footer {
+  background: linear-gradient(135deg, #0b2d66 0%, #1f5fb8 100%);
+  padding: clamp(6px, 1.6vw, 12px);
+  font-size: clamp(0.85em, 2.6vw, 1.3em);
+  border: none;
+  font-weight: 400;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.4);
+  border-top: 3px solid #c62828;
+  flex-shrink: 0;
+}
+
+marquee {
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.blink {
+  animation: blink-animation 1s ease-in-out 3;
+}
+/* Mobile-first adjustments */
+@media (max-width: 640px) {
+  body { overflow-y: auto; }
+  .display-container { height: auto; min-height: 100vh; }
+  .display-header { padding: 12px 8px; }
+  .display-header h1 { font-size: 1.4em !important; margin-bottom: 6px; }
+  .current-time { font-size: 0.75em !important; }
+  .display-content { flex-direction: column; padding: 12px; gap: 12px; overflow: visible; }
+  .next-tickets { grid-template-columns: 1fr !important; gap: 8px !important; }
+  .next-ticket-item { font-size: 1.4em !important; padding: 14px 10px !important; min-height: 50px; }
+  .ticket-display { font-size: 3em !important; letter-spacing: 4px; margin: 12px 0 !important; }
+  .customer-name { font-size: 1.2em !important; margin-top: 10px !important; }
+  .display-footer { padding: 8px 4px; font-size: 0.75em !important; }
+  
+  /* Single mode cards on mobile */
+  #single-mode-display { padding: 12px !important; gap: 12px !important; }
+  #single-mode-display > div > div { padding: 20px !important; border-width: 3px !important; }
+  
+  /* Dual mode on mobile - stack vertically */
+  #dual-mode-display { padding: 12px !important; }
+  #dual-mode-display > div:first-child { grid-template-columns: 1fr !important; gap: 12px !important; }
+  #dual-mode-display > div:first-child > div { padding: 20px !important; border-width: 3px !important; }
+}
+
+/* Tablet adjustments */
+@media (min-width: 641px) and (max-width: 980px) {
+  .next-tickets { grid-template-columns: repeat(2, 1fr); }
+  .display-header h1 { font-size: 2em; }
+  .ticket-display { font-size: 5em; }
+  .customer-name { font-size: 1.8em; }
+}
+
+/* Desktop optimizations */
+@media (min-width: 981px) {
+  body { overflow-y: auto; }
+  .display-container { min-height: 100vh; height: auto; }
+  .display-content { overflow: visible; }
+  
+  /* Ensure dual mode grid stays 2 columns on desktop */
+  #dual-mode-display > div:first-child { 
+    grid-template-columns: 1fr 1fr !important; 
+  }
+}
+
+@keyframes blink-animation {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Web Hosting</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background:#000d3d; }
+    .page { max-width:900px; margin:clamp(20px,6vw,40px) auto; padding:clamp(16px,4vw,28px); background:#ffffff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.25); border:3px solid #001a66; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .pill { display:inline-block; padding:6px 12px; border-radius:999px; font-weight:800; font-size:0.9em; }
+    .pill.on { background:#d1fae5; color:#065f46; }
+    .pill.off { background:#fee2e2; color:#991b1b; }
+    .row { margin-top:14px; display:flex; gap:clamp(8px,3vw,12px); flex-wrap:wrap; align-items:center; }
+    .label { font-weight:700; color:#0f172a; }
+    .input { padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; width:min(140px, 40vw); font-size:1em; }
+    .btn { padding:clamp(8px,3vw,10px) clamp(12px,3.6vw,14px); border:none; border-radius:10px; font-weight:800; cursor:pointer; }
+    .btn-primary { background:#0f766e; color:#fff; }
+    .btn-ghost { background:#fff; color:#0f172a; border:1px solid #cbd5e1; }
+    .url-box { margin-top:12px; padding:clamp(10px,3vw,12px); border:1px solid #cbd5e1; border-radius:12px; background:#f8fafc; display:flex; gap:clamp(8px,3vw,12px); align-items:center; justify-content:space-between; }
+    .url-text { font-family:monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+    .helper { color:#475569; margin-top:10px; font-size:0.95em; }
+    .card { margin-top:18px; padding:18px; border:1px solid #e2e8f0; border-radius:12px; background:#f8f9fa; }
+    a.back { color:#001a66; font-weight:800; text-decoration:none; }
+    .qr-box { margin-top:14px; padding:12px; border:1px dashed #cbd5e1; border-radius:12px; background:#fff; display:none; flex-direction:column; align-items:center; gap:8px; }
+    .qr-img { width:clamp(140px, 40vw, 180px); height:auto; object-fit:contain; }
+    .qr-caption { color:#0f172a; font-weight:700; }
+
+    @media (max-width: 640px) {
+      .topbar { flex-direction: column; gap: 8px; align-items: flex-start; }
+      #toggle-btn { width: 100%; }
+      .url-box { flex-direction: column; align-items: stretch; }
+      #copy-btn, #open-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <a class="back" href="action.html">← Back to Action Menu</a>
+        <h1 style="margin:6px 0 0 0; color:#001a66;">Online Web Hosting</h1>
+      </div>
+      <span id="status-pill" class="pill off">Offline</span>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="label">Port</span>
+        <input id="port-input" class="input" type="number" min="1024" max="65535" value="3000" />
+        <button id="toggle-btn" class="btn btn-primary">Start Hosting</button>
+      </div>
+      <div class="url-box">
+        <span class="url-text" id="url-text">Not running</span>
+        <button class="btn btn-ghost" id="copy-btn">Copy URL</button>
+        <button class="btn btn-ghost" id="open-btn">Open in Browser</button>
+      </div>
+      <div class="helper" id="status-text">Click Start to host the live display locally.</div>
+      <div class="qr-box" id="qr-box">
+        <img id="qr-img" class="qr-img" alt="QR code for live display" />
+        <div class="qr-caption">Scan to open live display</div>
+          <button class="btn btn-ghost" id="print-qr-btn" style="margin-top: 8px; width: 100%; max-width: 180px;">🖨 Print QR Code</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label" style="margin-bottom:6px;">Live Display Link</div>
+      <p style="margin:0; color:#334155;">Once hosting is on, anyone on the same network can open the URL to see the live queue screen.</p>
+      <p style="margin:6px 0 0 0; color:#475569;">Tip: show it on a smart TV browser or any phone/tablet.</p>
+      <div style="margin-top:12px;">
+        <a href="/ticket" style="text-decoration:none;"><button class="btn btn-primary">Open Ticket Form (Public)</button></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer, shell, clipboard } = require('electron');
+    const QRCode = require('qrcode');
+    const statusPill = document.getElementById('status-pill');
+    const urlText = document.getElementById('url-text');
+    const statusText = document.getElementById('status-text');
+    const toggleBtn = document.getElementById('toggle-btn');
+    const portInput = document.getElementById('port-input');
+    const copyBtn = document.getElementById('copy-btn');
+    const openBtn = document.getElementById('open-btn');
+    const qrBox = document.getElementById('qr-box');
+    const qrImg = document.getElementById('qr-img');
+
+    let state = { running: false, port: 3000, url: '' };
+
+    function render(res) {
+      state = res;
+      const running = !!res.running;
+      statusPill.textContent = running ? 'Online' : 'Offline';
+      statusPill.className = `pill ${running ? 'on' : 'off'}`;
+      urlText.textContent = running ? res.url : 'Not running';
+      toggleBtn.textContent = running ? 'Stop Hosting' : 'Start Hosting';
+      toggleBtn.className = `btn ${running ? 'btn-ghost' : 'btn-primary'}`;
+      statusText.textContent = running ? 'Browser display is live. Share the URL below.' : 'Click Start to host the live display locally.';
+      if (res.port) portInput.value = res.port;
+      updateQR(running ? res.url : '');
+    }
+
+    async function refresh() {
+      try {
+        const res = await ipcRenderer.invoke('online-status');
+        render(res);
+      } catch (e) {
+        statusText.textContent = 'Unable to read status.';
+        console.error(e);
+      }
+    }
+
+    async function toggle() {
+      const port = parseInt(portInput.value, 10) || 3000;
+      if (state.running) {
+        const res = await ipcRenderer.invoke('online-stop');
+        if (!res.ok) {
+          alert(res.message || 'Failed to stop server');
+          return;
+        }
+      } else {
+        const res = await ipcRenderer.invoke('online-start', port);
+        if (!res.ok) {
+          alert(res.message || 'Failed to start server');
+          return;
+        }
+        if (res.port && res.port !== port) {
+          alert(`Port ${port} was busy. Switched to ${res.port}.`);
+        }
+      }
+      refresh();
+    }
+
+    function copyUrl() {
+      if (!state.running || !state.url) { alert('Start hosting first.'); return; }
+      clipboard.writeText(state.url);
+    }
+
+    function openUrl() {
+      if (!state.running || !state.url) { alert('Start hosting first.'); return; }
+      shell.openExternal(state.url);
+    }
+
+    async function updateQR(url) {
+      if (!url) {
+        qrBox.style.display = 'none';
+        return;
+      }
+      try {
+        const dataUrl = await QRCode.toDataURL(url, { width: 200, margin: 1 });
+        qrImg.src = dataUrl;
+        qrBox.style.display = 'flex';
+      } catch (e) {
+        qrBox.style.display = 'none';
+        console.error('QR generation failed', e);
+      }
+    }
+
+    toggleBtn.addEventListener('click', toggle);
+    copyBtn.addEventListener('click', copyUrl);
+    openBtn.addEventListener('click', openUrl);
+    window.addEventListener('DOMContentLoaded', refresh);
+
+      // Print QR code
+      const printQrBtn = document.getElementById('print-qr-btn');
+      printQrBtn?.addEventListener('click', () => {
+        if (!qrImg.src) { alert('Generate QR code first.'); return; }
+        const printWindow = window.open('', '', 'height=400,width=400');
+        printWindow.document.write('<html><head><title>QMS Live Display QR Code</title></head><body style="text-align:center; padding:20px;">');
+        printWindow.document.write('<h2>ACLC College Ormoc</h2>');
+        printWindow.document.write('<h3>Queue Management System</h3>');
+        printWindow.document.write('<p>Scan to view live queue display</p>');
+        printWindow.document.write('<img src="' + qrImg.src + '" style="width:300px; height:300px; margin:20px 0;" />');
+        printWindow.document.write('<p style="margin-top:20px; font-size:0.9em;">URL: ' + (state.url || '') + '</p>');
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        setTimeout(() => printWindow.print(), 500);
+      });
+  </script>
+</body>
+</html>

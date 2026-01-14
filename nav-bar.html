@@ -1,0 +1,105 @@
+<!-- Centralized Navigation Bar Template -->
+<nav id="main-nav" style="width:100vw; background:linear-gradient(135deg, #0b2d66 0%, #1f5fb8 100%); color:#fff; box-shadow:0 4px 16px rgba(18, 60, 140, 0.4); position:sticky; top:0; z-index:1000;">
+  <div style="max-width:1400px; margin:0 auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:70px;">
+    <!-- Logo & Brand -->
+    <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+      <img src="assets/aclc-logo.png" alt="ACLC" style="height:38px; width:38px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2));" />
+      <div style="font-size:1.3em; font-weight:800; letter-spacing:0.5px; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,0.2);">QMS</div>
+    </div>
+    
+    <!-- Centered Navigation Items -->
+    <div style="display:flex; gap:8px; align-items:center; justify-content:center; flex:1; flex-wrap:wrap;">
+      <button id="nav-counter-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+        <span style="margin-right:6px;">📊</span>Counter
+      </button>
+      <button id="nav-logs-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+        <span style="margin-right:6px;">📈</span>History
+      </button>
+      <button id="nav-settings-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+        <span style="margin-right:6px;">⚙️</span>Settings
+      </button>
+      <button id="nav-menu-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+        <span style="margin-right:6px;">🎯</span>Menu
+      </button>
+    </div>
+    
+    <!-- User Status -->
+    <div style="flex-shrink:0; font-size:0.9em; color:#cfe9ff; opacity:0.9;">
+      Online
+      <span style="display:inline-block; width:8px; height:8px; background:#4ade80; border-radius:50%; margin-left:6px; vertical-align:middle;"></span>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .nav-btn {
+    background: none;
+    border: 2px solid transparent;
+    color: #cfe9ff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+  
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+  }
+  
+  .nav-btn:active {
+    transform: translateY(0);
+  }
+  
+  .nav-btn.active {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-color: #c62828;
+    box-shadow: 0 0 12px rgba(198, 40, 40, 0.4);
+  }
+</style>
+
+<script>
+  // Navigation button handlers
+  const navCounterBtn = document.getElementById('nav-counter-btn');
+  const navLogsBtn = document.getElementById('nav-logs-btn');
+  const navSettingsBtn = document.getElementById('nav-settings-btn');
+  const navMenuBtn = document.getElementById('nav-menu-btn');
+
+  // Helper to set active button based on current page
+  function setActiveNav() {
+    const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    
+    if (currentFile === 'index.html' || currentFile === '') {
+      navCounterBtn?.classList.add('active');
+    } else if (currentFile === 'history.html') {
+      navLogsBtn?.classList.add('active');
+    } else if (currentFile === 'action.html') {
+      navMenuBtn?.classList.add('active');
+    } else if (currentFile === 'settings.html') {
+      navSettingsBtn?.classList.add('active');
+    }
+  }
+
+  // Set initial active state
+  setActiveNav();
+
+  // Navigation click handlers
+  navCounterBtn?.addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  navLogsBtn?.addEventListener('click', () => {
+    window.location.href = 'history.html';
+  });
+
+  navSettingsBtn?.addEventListener('click', () => {
+    alert('Settings feature coming soon!');
+  });
+
+  navMenuBtn?.addEventListener('click', () => {
+    window.location.href = 'action.html';
+  });
+</script>

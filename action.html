@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QMS Action Menu</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="assets/ACLC-QMS-FAV-LOGO.png">
+  <style>
+    body { background: linear-gradient(rgba(11,31,74,0.72), rgba(18,58,122,0.72)), url('assets/aclc-bg.png') center center / cover fixed no-repeat; }
+    .menu-container { max-width:900px; margin:clamp(24px,6vw,60px) auto; padding:clamp(16px,4vw,32px); background:#ffffff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.3); border:3px solid #001a66; }
+    .menu-header { text-align:center; margin-bottom:24px; }
+    .menu-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:clamp(10px,3vw,18px); }
+    .menu-card { background:#f8f9fa; border:2px solid #e2e8f0; border-left:6px solid #001a66; border-radius:12px; padding:clamp(14px,3.2vw,22px); cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform .2s ease, box-shadow .2s ease; }
+    .menu-card:hover { transform: translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
+    .menu-card h3 { color:#001a66; margin-bottom:8px; font-size:clamp(1em,3.5vw,1.2em); }
+    .menu-card p { color:#4a5568; font-size:clamp(.9em,3vw,.95em); }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.85em; font-weight:700; color:#0f172a; background:#e2e8f0; }
+    .pill.on { background:#d1fae5; color:#065f46; }
+    .pill.off { background:#fee2e2; color:#991b1b; }
+  </style>
+  <script>
+    const { ipcRenderer } = require('electron');
+    function goCounter() { window.location.href = 'index.html'; }
+    function goLogs() { window.location.href = 'history.html'; }
+    function goSettings() { window.location.href = 'settings.html'; }
+    function goOnline() { window.location.href = 'online.html'; }
+    
+    async function openDisplayWindow() {
+      try {
+        const res = await ipcRenderer.invoke('open-display-window');
+        if (res.ok) {
+          alert('Display monitor window opened!');
+        } else {
+          alert('Error: ' + res.message);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Failed to open display window');
+      }
+    }
+
+    async function refreshOnlineBadge() {
+      try {
+        const res = await ipcRenderer.invoke('online-status');
+        const pill = document.getElementById('online-pill');
+        const status = res?.running ? 'on' : 'off';
+        pill.textContent = res?.running ? 'Online' : 'Offline';
+        pill.className = `pill ${status}`;
+      } catch (e) {
+        // Leave default if unavailable
+        console.error(e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshOnlineBadge);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshOnlineBadge();
+    });
+  </script>
+  </head>
+<body>
+  <nav style="width:100vw; background:linear-gradient(135deg, #0b2d66 0%, #1f5fb8 100%); color:#fff; box-shadow:0 4px 16px rgba(18, 60, 140, 0.4); position:sticky; top:0; z-index:1000;">
+    <div style="max-width:1400px; margin:0 auto; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:70px;">
+      <!-- Logo & Brand -->
+      <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+        <img src="assets/aclc-logo.png" alt="ACLC" style="height:38px; width:38px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2));" />
+        <div style="font-size:1.3em; font-weight:800; letter-spacing:0.5px; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,0.2);">QMS</div>
+      </div>
+      
+      <!-- Centered Navigation Items -->
+      <div style="display:flex; gap:8px; align-items:center; justify-content:center; flex:1; flex-wrap:wrap;">
+        <button id="nav-counter-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+          <span style="margin-right:6px;">📊</span>Counter
+        </button>
+        <button id="nav-logs-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+          <span style="margin-right:6px;">📈</span>History
+        </button>
+        <button id="nav-settings-btn" class="nav-btn" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+          <span style="margin-right:6px;">⚙️</span>Settings
+        </button>
+        <button id="nav-menu-btn" class="nav-btn active" style="padding:8px 16px; border-radius:6px; font-size:0.95em; font-weight:600; transition:all 0.3s;">
+          <span style="margin-right:6px;">🎯</span>Menu
+        </button>
+      </div>
+      
+      <!-- User Status -->
+      <div id="nav-status" style="flex-shrink:0; font-size:0.9em; color:#cfe9ff; opacity:0.9;">
+        Online
+        <span style="display:inline-block; width:8px; height:8px; background:#4ade80; border-radius:50%; margin-left:6px; vertical-align:middle;"></span>
+      </div>
+    </div>
+  </nav>
+
+  <style>
+    .nav-btn {
+      background: none;
+      border: 2px solid transparent;
+      color: #cfe9ff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+    
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-color: #c62828;
+      box-shadow: 0 0 12px rgba(198, 40, 40, 0.4);
+    }
+  </style>
+
+  <script src="sync-nav-status.js"></script>
+  <script>
+    // Navigation button handlers for action.html
+    document.getElementById('nav-counter-btn').addEventListener('click', () => window.location.href = 'index.html');
+    document.getElementById('nav-logs-btn').addEventListener('click', () => window.location.href = 'history.html');
+    document.getElementById('nav-settings-btn').addEventListener('click', () => window.location.href = 'settings.html');
+    document.getElementById('nav-menu-btn').addEventListener('click', () => window.location.href = 'action.html');
+  </script>
+  <div class="menu-container">
+    <div class="menu-header">
+      <h1 style="color:#001a66;">Select an Action</h1>
+      <p style="color:#4a5568;">Choose where you want to go.</p>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="goCounter()">
+        <h3>Counter</h3>
+        <p>Open the Admin Panel for queue operations.</p>
+      </div>
+      <div class="menu-card" onclick="goLogs()">
+        <h3>Logs / History</h3>
+        <p>View queue history and filter by type/date.</p>
+      </div>
+      <div class="menu-card" onclick="goSettings()">
+        <h3>Settings</h3>
+        <p>Configure ticket limits and behavior.</p>
+      </div>
+      <div class="menu-card" onclick="openDisplayWindow()">
+        <h3>📺 Display Monitor</h3>
+        <p>Open the public queue display window.</p>
+      </div>
+      <div class="menu-card" onclick="goOnline()">
+        <h3 style="display:flex; align-items:center; gap:8px;">Online Web <span id="online-pill" class="pill off">Offline</span></h3>
+        <p>Host the live display and share a browser URL.</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Apply dark mode on load
+    function applyDarkMode(enabled) {
+      if (enabled) {
+        document.documentElement.style.colorScheme = 'dark';
+        document.body.style.background = '#1a1a1a';
+        document.body.style.color = '#ffffff';
+      } else {
+        document.documentElement.style.colorScheme = 'light';
+        document.body.style.background = '';
+        document.body.style.color = '';
+      }
+    }
+    const isDarkMode = JSON.parse(localStorage.getItem('appDarkMode') || 'false');
+    applyDarkMode(isDarkMode);
+  </script>
+  <script src="sync-nav-status.js"></script>
+</body>
+</html>

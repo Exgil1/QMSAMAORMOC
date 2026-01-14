@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queue Display Monitor</title>
+  <link rel="stylesheet" href="display-styles.css">
+  <link rel="icon" type="image/png" href="assets/ACLC-QMS-FAV-LOGO.png">
+  <style>
+    /* Override background path for Electron file context */
+    body { background-image: linear-gradient(rgba(11, 31, 74, 0.78), rgba(18, 58, 122, 0.78)), url('assets/aclc-bg.png'); background-position:center; background-repeat:no-repeat; background-attachment:fixed; background-size:cover; }
+  </style>
+</head>
+<body>
+  <div class="display-container">
+    <div id="pause-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); color:#fff; z-index:50; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:20px;">
+      <div style="font-size:2em; font-weight:800; margin-bottom:10px;">⏸ Queue Paused</div>
+      <div id="pause-reason" style="font-size:1.2em; opacity:0.9;">Break in progress</div>
+    </div>
+    <header class="display-header">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 25px; margin-bottom: 15px;">
+        <img id="aclc-logo" src="assets/aclc-logo.png" alt="ACLC College Ormoc" style="height: 110px; width: 110px; object-fit: contain; border: none; padding: 0; box-shadow: none; background: transparent;" />
+        <h1>QUEUE MANAGEMENT SYSTEM</h1>
+      </div>
+      <div class="current-time" id="current-time"></div>
+    </header>
+
+    <div class="display-content" id="display-content" style="align-items: stretch;">
+      <!-- Single Mode Display (matches dual card style) -->
+      <div id="single-mode-display" style="width:100%; display:flex; flex-direction:column; gap:20px; padding:20px;">
+        <div style="display:grid; grid-template-columns:1fr; gap:20px;">
+          <div style="border:4px solid #1f5fb8; border-radius:16px; padding:30px; background:rgba(15, 23, 42, 0.6); text-align:center;">
+            <div style="font-size:1.2em; color:#e0e7ff; font-weight:700; margin-bottom:15px; text-transform:uppercase; letter-spacing:0.8px;">Now Serving</div>
+            <div class="ticket-display" id="current-ticket" style="font-size:4em; color:#22d3ee;">----</div>
+            <div class="customer-name" id="current-name" style="font-size:1.3em; margin-top:15px; color:#e2e8f0;">Please Wait</div>
+          </div>
+
+          <div style="border:4px solid #1f5fb8; border-radius:16px; padding:24px; background:rgba(15, 23, 42, 0.6);">
+            <div style="font-size:1.15em; color:#e0e7ff; font-weight:700; margin-bottom:18px; text-transform:uppercase; letter-spacing:0.8px; text-align:center;">Next in Queue</div>
+            <div class="next-tickets" id="next-tickets" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+              <div class="next-ticket-item">----</div>
+              <div class="next-ticket-item">----</div>
+              <div class="next-ticket-item">----</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Mode Display -->
+      <div id="dual-mode-display" style="display:none; width:100%; padding:20px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-bottom:20px;">
+          <!-- Counter 1 -->
+          <div style="border:4px solid #1f5fb8; border-radius:16px; padding:30px; background:rgba(15, 23, 42, 0.6); text-align:center;">
+            <div style="font-size:1.2em; color:#e0e7ff; font-weight:700; margin-bottom:15px; text-transform:uppercase;">Counter 1</div>
+            <div class="ticket-display" id="counter1-ticket" style="font-size:4em; color:#22d3ee;">----</div>
+            <div class="customer-name" id="counter1-name" style="font-size:1.3em; margin-top:15px;">Please Wait</div>
+          </div>
+
+          <!-- Counter 2 -->
+          <div style="border:4px solid #1f5fb8; border-radius:16px; padding:30px; background:rgba(15, 23, 42, 0.6); text-align:center;">
+            <div style="font-size:1.2em; color:#e0e7ff; font-weight:700; margin-bottom:15px; text-transform:uppercase;">Counter 2</div>
+            <div class="ticket-display" id="counter2-ticket" style="font-size:4em; color:#22d3ee;">----</div>
+            <div class="customer-name" id="counter2-name" style="font-size:1.3em; margin-top:15px;">Please Wait</div>
+          </div>
+        </div>
+
+        <div style="border:4px solid #1f5fb8; border-radius:16px; padding:24px; background:rgba(15, 23, 42, 0.6); margin-top:8px;">
+          <div style="font-size:1.15em; color:#e0e7ff; font-weight:700; margin-bottom:18px; text-transform:uppercase; letter-spacing:0.8px; text-align:center;">Next in Queue</div>
+          <div class="next-tickets" id="next-tickets-dual" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+            <div class="next-ticket-item">----</div>
+            <div class="next-ticket-item">----</div>
+            <div class="next-ticket-item">----</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="display-footer">
+      <marquee>ACLC College Ormoc • Queue Management System • Please wait for your number to be called • Thank you for your patience</marquee>
+    </footer>
+  </div>
+
+  <!-- User's Floating Wait Card (Electron) -->
+  <div id="user-wait-card" style="position:fixed; right:16px; top:100px; z-index:40; display:none; width:280px; background:white; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.15); overflow:hidden; font-family:inherit;">
+    <div class="user-card-header" style="background:linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color:white; padding:12px 16px; cursor:grab; user-select:none; display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:700; font-size:0.95em;">📍 Your Position</div>
+      <button class="user-card-close" style="background:none; border:none; color:white; font-size:1.2em; cursor:pointer; padding:0; width:24px; height:24px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:16px;">
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="font-size:0.85em; color:#64748b; margin-bottom:6px;">Estimated Wait Time</div>
+        <div id="user-wait-estimate" style="font-size:1.8em; color:#0f766e; font-weight:700;">--</div>
+      </div>
+      <div style="text-align:center; padding:12px; background:#f0fdf4; border-radius:8px; border:1px solid #dcfce7;">
+        <div style="font-size:0.85em; color:#4a5568; margin-bottom:4px;">Position in Queue</div>
+        <div id="user-queue-position" style="font-size:1.5em; color:#15803d; font-weight:700;">--</div>
+      </div>
+      <div style="font-size:0.75em; color:#94a3b8; text-align:center; margin-top:12px;">💡 Drag this card to move it</div>
+    </div>
+  </div>
+
+  <script src="display-renderer.js"></script>
+</body>
+</html>
